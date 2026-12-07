@@ -22,7 +22,7 @@ public class BookingTest {
 
     @Test(priority = 1)
     public void createBookingTest(){
-        String body = "{\firstname\":\"Prashant\",\"lastname\":\"Kadam\"." + "\totalprice\":5000,\"depositpaid\":true," + "\bookingdates\":{\"checkin\":\2026-12-10\",\"checkout\":\"2026-12-12\"}," + "\"additionalneeds\":\"Breakfast\"}";
+        String body = "{\"firstname\":\"Prashant\",\"lastname\":\"Kadam\",\"totalprice\":5000,\"depositpaid\":true,\"bookingdates\":{\"checkin\":\"2026-12-10\",\"checkout\":\"2026-12-15\"},\"additionalneeds\":\"Breakfast\"}";
         bookingId = given().contentType(io.restassured.http.ContentType.JSON).body(body).when().post("/booking").then().statusCode(200).body("booking.firstname",equalTo("Prashant")).extract().path("bookingid");
 
     }
@@ -41,8 +41,21 @@ public class BookingTest {
     }
     @Test(priority = 4)
     public void deleteBooking(){
-        given().header("Cookie","token=" + token).when().delete("/booking/{id}").then().statusCode(201);
+        String body = "{\"firstname\":\"Temp\",\"lastname\":\"User\",\"totalprice\":100,\"depositpaid\":true,\"bookingdates\":{\"checkin\":\"2026-12-10\",\"checkout\":\"2026-12-11\"},\"additionalneeds\":\"None\"}";
 
+        int idToDelete = given().contentType(ContentType.JSON).body(body)
+                .when().post("/booking")
+                .then().statusCode(200)
+                .extract().path("bookingid");
+
+        given().log().all()
+                .header("Cookie", "token=" + token)
+                .pathParam("id", idToDelete)
+                .when()
+                .delete("/booking/{id}")
+                .then()
+                .log().all()
+                .statusCode(201);
     }
 
 
